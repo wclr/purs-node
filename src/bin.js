@@ -13,11 +13,19 @@ const mArgs = upstreamSplit > 0 ? argv.slice(0, upstreamSplit) : argv
 
 const unknownFlags = []
 
+const nodeDevBooleanOpts = ["poll", "clear"]
+const nodeDevStringOpts = ["interval", "debounce", "ignore"]
+
 const args = minimist(mArgs, {
-  boolean: ["watch", "dev", "poll", "cls", "deps", "help", "debug", "cjs"],
-  string: ["fn", "interval", "debounce", "output", "script", "tmp", "require"],
+  boolean: ["watch", "dev", "help", "debug", "cjs", "deps"].concat(
+    nodeDevBooleanOpts
+  ),
+  string: ["fn", "output", "script", "tmp", "require"].concat(
+    nodeDevStringOpts
+  ),
   alias: {
     require: ["r"],
+    clear: ["cls"],
   },
   stopEarly: true,
   unknown: (arg) => {
@@ -51,13 +59,13 @@ if (args.help) {
       "\t--output - output dir, default is `output`",
       "\t--fn - function to run, default is `main`",
       "",
-      "Usage watch mode (node-dev should be installed):",
-      "\tpurs-node-dev [options] App.Main [app args] --- [node-dev args]",
+      "Usage dev/watch mode (node-dev should be installed):",
+      "\tpurs-node --dev [options] App.Main [app args] --- [node-dev args]",
       "You can also pass function name (`dev` in this case) using such syntax:",
       "\tpurs-node App.Main:dev",
       "",
       "Dev options:",
-      "--cls - clear screen on restart, default `false`",
+      "--clear - clear screen on restart, default `false`",
       "--deps - watch `node_modules` dependencies, default `false`",
       "--poll - for fs polling, when normal fs watching doesn't work, default `false`",
       "--cjs - to import Purescript CJS modules (for purs versions before 0.15)",
@@ -86,6 +94,7 @@ const debug = (...params) => {
 
 debug("Location:", __dirname)
 debug("Args:", args)
+debug("UpstreamArgs", upstreamArgs)
 
 if (!moduleName) {
   exitWithMsg('You need to provide main purescript module like "App.Main"')
@@ -116,22 +125,29 @@ const nodeDevBin = () => {
 }
 
 const nodeDevArgs = () => {
-  return upstreamArgs.length
-    ? upstreamArgs.join(" ")
-    : [
-        upstreamArgs.includes("--content")
-          ? "--content=" + output
-          : "",
-        "--notify=false",
-        "--respawn",
-        args.poll ? "--poll" : "",
-        args.interval ? "--interval=" + args.interval : "",
-        args.debounce ? "--debounce=" + args.debounce : "",
-        args.cls ? "--clear" : "",
-        args.deps ? "--deps -1" : "",
-      ]
-        .filter((_) => _)
-        .join(" ")
+  const argStr = (arg, val) => "--" + arg + (val ? "=" + val : "")
+  const addString = (arg) => {
+    // @ts-ignore
+    return typeof args[arg] === "array"
+      ? args[arg].map((val) => argStr(arg, val)).join(" ")
+      : args[arg]
+      ? argStr(arg, args[arg])
+      : ""
+  }
+  const addBoolean = (arg) => {
+    return args[arg] ? argStr(arg) : ""
+  }
+
+  return [
+    upstreamArgs.includes("--notify") ? "" : "--notify=false",
+    upstreamArgs.includes("--respawn") ? "" : "--respawn",
+    upstreamArgs.includes("--deps") ? "" : args.deps ? "--deps -1" : "",
+  ]
+    .concat(nodeDevBooleanOpts.map(addBoolean))
+    .concat(nodeDevStringOpts.map(addString))
+    .concat(upstreamArgs)
+    .filter((_) => _)
+    .join(" ")
 }
 
 const mainPath = path.join(dir, output, moduleName, "index.js")

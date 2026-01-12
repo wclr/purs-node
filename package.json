@@ -1,33 +1,20 @@
 {
   "name": "purs-node",
-  "version": "1.0.0",
+  "license": "MIT",
+  "type": "module",  
+  "version": "2.0.0",
   "description": "Runs purescript output without hassle.",
   "repository": "https://github.com/wclr/purs-node",
   "bin": {
-    "purs-node": "src/bin.js",
-    "purs-node-dev": "src/dev.js"
-  },
-  "scripts": {
-    "test": "echo done"
+    "purs-node": "src/bin.js"
   },
   "files": [
     "src"
   ],
-  "dependencies": {
-    "minimist": "^1.2.5"
-  },
-  "devDependencies": {
-    "@types/node": "^17.0.40",
-    "node-dev": "file:.yalc/node-dev",
-    "np": "^7.4.0"
-  },
-  "np": {
-    "yarn": false,
-    "cleanup": false,
-    "test": false
-  },
   "publishConfig": {
     "registry": "https://registry.npmjs.org"
   },
-  "license": "MIT"
+  "dependencies": {
+    "@types/node": "^25.0.3"
+  }
 }

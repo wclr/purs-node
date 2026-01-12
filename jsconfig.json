@@ -1,8 +1,6 @@
 {
   "compilerOptions": {
-    "checkJs": true
-  },
-  "exclude": [
-      "node_modules"
-  ]
+    "checkJs": true,
+    "module": "nodenext"
+  }
 }
